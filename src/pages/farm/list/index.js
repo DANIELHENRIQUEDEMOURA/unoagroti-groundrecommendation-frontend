@@ -8,8 +8,8 @@ export default function FarmListPage (){
 
     const getData = useCallback(async () => {
         let response = await ApiService.get('farm/')
-        if (response?.status === 200)
-            setData(response?.data)
+        if (response?.status === 200 && response?.data?.data)
+            setData(response?.data.data)
     }, [])
 
     useEffect(()=>{
