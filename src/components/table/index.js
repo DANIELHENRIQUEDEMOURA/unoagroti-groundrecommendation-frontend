@@ -43,7 +43,10 @@ const TableComponent = ({
         for (let index in listIds)
             await ApiService.delete(listIds[index], path);
         let response = await ApiService.get(path);
-        setDataTable(response?.data);
+        if (response?.status === 200 && response?.data?.data){
+            console.log(response?.data?.data)
+            setDataTable(response?.data?.data)
+        }
         setOpenSnackBar(true);
     }
 
