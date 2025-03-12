@@ -9,12 +9,13 @@ import ApiService from "../../../service";
 import {format} from "date-fns";
 
 export default function ChemicalAnalysisFormPage() {
-    const [gridOptions, setGridOptions] = useState([]);
+    const [gridOptions, setGridOptions] = useState([{id: 0, name: 'Selecione uma propriedade primeiro'}]);
 
     const onChangeFarm = useCallback(async (watch, setValue) => {
-        const response = await ApiService.get('grid/search-by-farm',{id: watch('farm').id})
-        if (response?.status !== 200) return;
-        setGridOptions(response.data);
+        if(!watch('farm')) return;
+        const response = await ApiService.get(`grid/by-farm?farmId=${watch('farm').id}`)
+        if (response?.status !== 200 || !response?.data?.data) return;
+        setGridOptions(response.data.data.map((grid) => ({value: grid.id, name: grid.identifier})));
     }, [])
 
     const onChange = (watch, setValue)=>{
@@ -31,37 +32,39 @@ export default function ChemicalAnalysisFormPage() {
                 name: 'farm',
                 label: 'Propriedade',
                 type: FORM_FIELD_TYPES.AUTOCOMPLETE,
-                path: 'farm/search-by-name',
+                path: 'farm',
                 optionKey: 'name',
+                pathGet: 'farm',
                 onChange
             },
             {
-                name: 'grid',
+                name: 'gridId',
                 label: 'Grid',
                 type: FORM_FIELD_TYPES.SELECT,
                 options: gridOptions,
-                optionValue: 'id',
+                path: 'grid',
                 optionTitle: 'name',
+                valueToSend: 'id',
             },
             {
-                name: 'name_lab',
+                name: 'name',
                 label: 'Nome do laboratório',
                 type: FORM_FIELD_TYPES.TEXT,
             },
             {
-                name: 'register_date',
+                name: 'registerDate',
                 label: 'Data de registro',
                 type: FORM_FIELD_TYPES.DATE,
                 defaultValue: format(new Date(), 'yyyy/MM/dd')
             },
             {
-                name: 'analysis_date',
+                name: 'analysisDate',
                 label: 'Data análise',
                 type: FORM_FIELD_TYPES.DATE,
                 defaultValue: null
             },
             {
-                name: 'report_number_lab',
+                name: 'reportNumber',
                 label: "número de relatório do laboratório",
                 validators: {
                     required: validators.required(),
@@ -69,7 +72,7 @@ export default function ChemicalAnalysisFormPage() {
                 type: FORM_FIELD_TYPES.TEXT
             },
             {
-                name: 'sample_number_lab',
+                name: 'sampleNumber',
                 label: "número da amostra do laboratório",
                 validators: {
                     required: validators.required(),
@@ -79,7 +82,7 @@ export default function ChemicalAnalysisFormPage() {
 
             // Liming
             {
-                name: 'ph_water',
+                name: 'phWater',
                 label: 'Ph em água',
                 type: FORM_FIELD_TYPES.NUMBER
             },
@@ -89,7 +92,7 @@ export default function ChemicalAnalysisFormPage() {
                 type: FORM_FIELD_TYPES.NUMBER
             },
             {
-                name: 'relation_ca_mg',
+                name: 'relationCmMg',
                 label: 'Relação Ca/Mg',
                 type: FORM_FIELD_TYPES.NUMBER
             },
@@ -101,26 +104,26 @@ export default function ChemicalAnalysisFormPage() {
                 type: FORM_FIELD_TYPES.NUMBER
             },
             {
-                name: 'organic_matter',
+                name: 'organicMatter',
                 label: 'Matéria orgânica',
                 type: FORM_FIELD_TYPES.NUMBER
             },
 
             // Phosphor
             {
-                name: 'p_mg_l',
+                name: 'pMgL',
                 label: 'P mg/l',
                 type: FORM_FIELD_TYPES.NUMBER
             },
 
             // Potassium
             {
-                name: 'k_mg_l',
+                name: 'kMgL',
                 label: 'K mg/l',
                 type: FORM_FIELD_TYPES.NUMBER
             },
             {
-                name: 'ctc_dm_3',
+                name: 'ctcDm3',
                 label: 'CTC',
                 type: FORM_FIELD_TYPES.NUMBER
             },

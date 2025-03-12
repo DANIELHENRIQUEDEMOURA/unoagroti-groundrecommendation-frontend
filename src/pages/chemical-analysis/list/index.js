@@ -7,24 +7,34 @@ import {FORM_FIELD_TYPES} from "../../../components/form-builder/fields";
 export default function ChemicalAnalysisListPage (){
     const [data, setData] = useState([]);
     const columns = [
-        {name: 'grid', label: 'Grid / Talhão / Propriedade',
-            options: {customBodyRender: (value)=> value?.identifier + ' - ' + value?.plot_name}},
-        {name: 'name_lab', label: 'Nome do laboratório'},
-        {name: 'report_number_lab', label: "número de relatório do laboratório"},
-        {name: 'ph_water', label: 'Ph em água'},
+        {name: 'grid', label: 'Grid / Talhão / Propriedade'},
+        {name: 'name', label: 'Nome do laboratório'},
+        {name: 'reportNumber', label: "número de relatório do laboratório"},
+        {name: 'phWater', label: 'Ph em água'},
         {name: 'smp', label: 'Índice SMP' },
-        {name: 'relation_ca_mg', label: 'Relação Ca/Mg' },
+        {name: 'relationCmMg', label: 'Relação Ca/Mg' },
         {name: 'clay', label: 'Argila' },
-        {name: 'organic_matter', label: 'Matéria orgânica' },
-        {name: 'p_mg_l', label: 'P mg/l' },
-        {name: 'k_mg_l', label: 'K mg/l' },
-        {name: 'ctc_dm_3', label: 'CTC' },
+        {name: 'organicMatter', label: 'Matéria orgânica' },
+        {name: 'pMgL', label: 'P mg/l' },
+        {name: 'kMgL', label: 'K mg/l' },
+        {name: 'ctcDm3', label: 'CTC' },
     ];
 
     const getData = useCallback(async () => {
-        let response = await ApiService.get('chemical-lab-report/')
-        if (response?.status === 200)
-            setData(response?.data)
+        let response = await ApiService.get('chemical-laboratory-report/')
+        if (response?.status === 200 && response?.data?.data) {
+            const promises = response?.data?.data.map(async (item) => {
+                const grid = await ApiService.get(`grid/include-plot/${item.gridId}`)
+                console.log({grid})
+                console.log(grid.data.data.identifier, grid.data.data.Plot.identifier, grid.data.data.Plot.Farm.name)
+                return {
+                    ...item,
+                    grid: grid.data.data.identifier + ' - ' + grid.data.data.Plot.identifier + ' - ' + grid.data.data.Plot.Farm.name
+                }
+            });
+            const data = await Promise.all(promises);
+            setData(data);
+        }
     }, [])
 
     useEffect(()=>{
