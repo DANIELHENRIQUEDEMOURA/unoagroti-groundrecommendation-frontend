@@ -26,7 +26,8 @@ export default function AutoCompleteField(
     setValue,
     validators={},
     control,
-    errors, takeValues, setTakeValues
+    errors, takeValues, setTakeValues,
+    valueToSend=''
 }
 ) {
     const [open, setOpen] = useState(false);
@@ -35,17 +36,16 @@ export default function AutoCompleteField(
     const [inputValue, setInputValue] = useState();
     const [loading, setLoading] = useState(false);
     const classes = useStyles();
-
-    const updateAutoComplete = async () => {
-
-        if (!inputValue || inputValue?.length < 1) return;
+    
+    const updateAutoComplete = async (val) => {
+        if (!val || val?.length < 3) return "";
 
         setOpen(true);
         setLoading(true);
-        const result = await ApiService.get(`${path}`, {searchTerm: inputValue});
+        const result = await ApiService.get(`${path}?${optionKey}=${val}`);
         setLoading(false);
-        if (result?.status !== 200) return;
-        setOptions(result.data);
+        if (result?.status !== 200 || result?.data?.data?.length === 0) return;
+        setOptions(result.data.data);
     }
 
     const onClose = () => {
@@ -55,58 +55,74 @@ export default function AutoCompleteField(
         }
     }
 
+    useEffect(() => {
+        if(valueToSend) {
+            setValueAutoComplete(defaultValue[valueToSend]);
+        } else {
+            setValueAutoComplete(defaultValue);
+        }
+        setOpen(false);
+    }, [defaultValue]);
+
     if (value && value !== value)
         setValue(name, value);
 
     return (
-        <Controller
-            name={name}
-            control={control}
-            defaultValue={defaultValue}
-            rules={validators}
-            render={({ field }) => <Autocomplete
-                value={value}
-                defaultValue={defaultValue}
-                inputValue={inputValue}
-                onInputChange={(event, newInputValue) => {
-                    setInputValue(newInputValue);
-                }}
-                onChange={(event, newValue) => {
-                    setValue(name, newValue);
-                    setValueAutoComplete(newValue);
-                    setTakeValues({...takeValues, [name]: newValue})
-                }}
-                className={classes.w100}
-                open={open}
-                onOpen={updateAutoComplete}
-                onClose={()=>onClose()}
-                getOptionSelected={(option, value) => option.name === value.name}
-                getOptionLabel={(option) => option[optionKey]}
-                options={options}
-                loading={loading}
-                renderInput={(params) => {
-                    // console.log('params', params)
-                    return (
-                        <TextField
-                            {...params}
-                            label={label}
-                            variant="outlined"
-                            error={!!errors[name]}
-                            helperText={errors[name]?.message}
-                            InputProps={{
-                                ...params.InputProps,
-                                endAdornment: (
-                                    <React.Fragment>
-                                        {loading ? <CircularProgress color="inherit" size={20} /> : null}
-                                        {params.InputProps.endAdornment}
-                                    </React.Fragment>
-                                ),
-                            }}
-                        />
-                    )
-                }}
-            />}
-        />
-
+        <> 
+            <Controller
+                name={name}
+                control={control}
+                defaultValue={value}
+                rules={validators}
+                render={({ field }) => <Autocomplete
+                    value={defaultValue}
+                    onInputChange={(event, newInputValue) => {
+                        setInputValue(newInputValue);
+                        updateAutoComplete(newInputValue);
+                    }}
+                    onChange={(event, newValue) => {
+                        if(valueToSend) {
+                            setValue(name, newValue[valueToSend]);
+                        } else {
+                            setValue(name, newValue);
+                        }
+                        setValueAutoComplete(newValue);
+                        setTakeValues({...takeValues, [name]: newValue})
+                    }}
+                    className={classes.w100}
+                    open={open}
+                    onClose={()=>onClose()}
+                    getOptionSelected={(option, value) => option.name === value.name}
+                    getOptionLabel={(option) => option[optionKey]}
+                    options={options.map(option => {
+                        return {
+                            ...option,
+                            name: option[optionKey] || ''
+                        }
+                    })}
+                    loading={loading}
+                    renderInput={(params) => {
+                        return (
+                            <TextField
+                                {...params}
+                                label={label}
+                                variant="outlined"
+                                error={!!errors[name]}
+                                helperText={errors[name]?.message}
+                                InputProps={{
+                                    ...params.InputProps,
+                                    endAdornment: (
+                                        <React.Fragment>
+                                            {loading ? <CircularProgress color="inherit" size={20} /> : null}
+                                            {params.InputProps.endAdornment}
+                                        </React.Fragment>
+                                    ),
+                                }}
+                            />
+                        )
+                    }}
+                />}
+            />
+        </>
     );
 }

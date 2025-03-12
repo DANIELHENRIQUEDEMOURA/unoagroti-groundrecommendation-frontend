@@ -120,7 +120,9 @@ export default function FormFieldComponent({field, register, errors, setValue, w
         let lg = field?.fullWidth ? 12 : 3;
         return (
             <Grid item xs={12} sm={sm} lg={lg}>
-                <SelectField watch={watch} {...field} setValue={setValue} control={control} errors={errors}
+                <SelectField watch={watch} {...field} onChange={()=>{
+                    field.onChange(watch, setValue);
+                }} setValue={setValue} control={control} errors={errors}
                              takeValues={takeValues}
                              setTakeValues={setTakeValues}/>
             </Grid>

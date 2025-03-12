@@ -2,7 +2,6 @@ import React, {useEffect, useState} from 'react';
 import TextField from '@material-ui/core/TextField';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Box} from "@material-ui/core";
-import CircularProgress from "@material-ui/core/CircularProgress";
 import {Controller} from "react-hook-form";
 
 export default function SelectField(
@@ -11,40 +10,29 @@ export default function SelectField(
         optionTitle='title', defaultValue=true, validators, control
     }) {
     const [value, setValueSelect] = useState(watch(name) || defaultValue);
+    const [gridIdValue, setGridIdValue] = useState(watch('gridId'));
 
     useEffect(()=>{
         const val = options.filter(option => option[optionValue] === watch(name));
         if (val.length > 0)
             setValueSelect(val[0]);
+    },[options, watch(name)])
 
-    },[])
-
-
-    // console.log(watch())
-    //
-    // if (name === 'grid'){
-    //     console.log(value)
-    //     console.log(value && !watch(name) && value !== value)
-    //     console.log(value !== value, watch(name) !== value)
-    //     console.log(value, !watch(name), value !== value)
-    //     console.log('||||||||||||')
-    //     if (value && !watch(name) && value !== watch(name) && value !== value)
-    //         setValue(name, value);
-    //
-    // }
+    useEffect(() => {
+        setGridIdValue(watch('gridId'));
+    }, [watch('gridId')]);
 
     return (
         <Box>
             {value && <Controller
                 name={name}
                 control={control}
-                defaultValue={defaultValue}
+                defaultValue={options.find(e=> e[optionValue] === defaultValue)?.[optionValue] || defaultValue}
                 rules={validators}
                 render={({ field }) => <Autocomplete
-                    value={value}
-                    defaultValue={defaultValue}
+                    value={value[optionValue]}
+                    defaultValue={options.find(e=> e[optionValue] === defaultValue)?.[optionValue] || defaultValue}
                     onChange={(e, v) => {
-                        // if (!v) v.value = {};
                         let value = optionValue && v?.hasOwnProperty(optionValue) ? v[optionValue] : v;
                         setValue(name, value);
                         setValueSelect(v || []);
@@ -52,8 +40,7 @@ export default function SelectField(
                     }}
                     id={name}
                     options={options}
-                    getOptionLabel={(option) => String(option[optionTitle] || '')}
-                    fullWidth
+                    getOptionLabel={(option) => String(option[optionTitle] || options.find(o => o[optionValue] === option)?.[optionTitle] || 'Selecionar')}
                     renderInput={(params) => <TextField
                         {...params}
                         label={label}

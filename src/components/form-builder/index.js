@@ -46,17 +46,32 @@ export default function FormBuilderComponent({form, title, onSubmit, elevation=2
 
     const getDataToPut = useCallback(async (id) => {
         const response = await ApiService.get(`${path}/${id}/`);
-        if (response.status !== 200){
-            setRender(true);
-            return;
-        }
-
-        for (let [key, value] of Object.entries(response.data)){
-            setValue(key, value);
+        if (response.status === 200 && response.data.data) {
+            const data = response.data.data;
+            const promises = [];
+            for (const item in data) {
+                const field = form.fields.find(e => e.name === item);
+                if (['select', 'autocomplete'].includes(field?.type) && typeof data[item] === 'number') {
+                    promises.push(
+                        ApiService.get(`${field.pathGet}/${data[item]}`).then(response => {
+                            if (response.status === 200 && response.data.data) {
+                                if(field?.onLoad) {
+                                    field?.onLoad(response.data.data, data);
+                                } else {
+                                    data[field.name] = response.data.data;
+                                }
+                            }
+                        })
+                    );
+                }
+            }
+            // Wait for all promises to resolve
+            await Promise.all(promises);
+            setTakeValues(data);
         }
         setRender(true);
-
-    },[])
+        return;
+    }, []);
 
     const handleSubmitSuccess = (result) => {
         if (result?.status !== 200 && result?.status !== 201) return handleSubmitError(result);
@@ -70,18 +85,16 @@ export default function FormBuilderComponent({form, title, onSubmit, elevation=2
 
     const submitForm = async (data) => {
         form.fields.map(field => {
-            if (!field?.defaultValue) return;
-            if (!data[field.name] && field.type === FORM_FIELD_TYPES.DATE) data[field.name] = field.defaultValue.slice(0,10).split('/').reverse().join('/');
-            if (field.type === FORM_FIELD_TYPES.SELECT) data[field.name] = takeValues[field.name];
-        })
-        data = {...data, ...takeValues};
-        if (onSubmit){
+            if (field.type === FORM_FIELD_TYPES.NUMBER) data[field.name] = Number(data[field.name]);
+        });
+        data = { ...takeValues, ...data, gridId: watch('gridId') };
+        if (onSubmit) {
             onSubmit(data);
-            return
+            return;
         }
         let response;
         if (objectId)
-            response = await ApiService.put(data, `${path}/${objectId}/`);
+            response = await ApiService.patch(data, `${path}/${objectId}/`);
         else
             response = await ApiService.post(data, `${path}/`);
 
@@ -91,13 +104,19 @@ export default function FormBuilderComponent({form, title, onSubmit, elevation=2
     const renderFields = () => {
         var fields = [];
         for (let field of form.fields) {
+            if(takeValues[field?.name]){
+                field.defaultValue = takeValues[field?.name];
+            } else if(!field.defaultValue) {
+                field.defaultValue = '';  
+            }
+
             fields.push(<FormFieldComponent
                 key={field?.name}
                 setValue={setValue}
                 watch={watch}
                 field={field}
                 register={register}
-                errors={errors}
+                errors={errors}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
                 control={control}
                 setTakeValues={setTakeValues}
                 takeValues={takeValues}

@@ -11,13 +11,14 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export default function DatePickerField({watch, label, setValue, name, defaultValue, readOnly}) {
-
+    if (!defaultValue)
+        defaultValue = new Date()
     const [value, setValueDatePicker] = useState(watch(name) || defaultValue);
     const classes = useStyles();
 
     useEffect(()=> {
         if (watch(name)){
-            setValue(name, watch(name).slice(0,10).split('-').reverse().join('/'));
+            setValue(name, watch(name));
         }
         else{
             setValue(name, defaultValue)
@@ -34,7 +35,7 @@ export default function DatePickerField({watch, label, setValue, name, defaultVa
                 label={label || name}
                 value={value}
                 onChange={(date, value) => {
-                    setValue(name, value)
+                        setValue(name, date)
                     setValueDatePicker(date)
                 }}
                 className={classes.w100}
