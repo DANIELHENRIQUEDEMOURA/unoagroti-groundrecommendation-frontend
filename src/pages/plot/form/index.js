@@ -6,9 +6,7 @@ import validators from "../../../components/form-builder/validators";
 import {
     AreaCondition,
     CurrentCulture,
-    FirstSecondPlanting,
     ManagementSystem,
-    predecessor_culture,
     PredecessorCulture
 } from "./options";
 
@@ -19,18 +17,23 @@ export default function PlotFormPage() {
         action: 'save-home',
         fields: [
             {
-                name: 'agricultural_year',
+                name: 'agriculturalYear',
                 label: 'Ano Agrícola',
                 type: FORM_FIELD_TYPES.AUTOCOMPLETE,
-                path: 'agricultural-year/search-by-user',
-                optionKey: 'name'
+                path: 'agricultural-year/by-user',
+                pathGet: 'agricultural-year',
+                optionKey: 'platationType',
+                valueToSend: 'id'
             },
             {
-                name: 'farm',
+                name: 'farmId',
                 label: 'Propriedade',
                 type: FORM_FIELD_TYPES.AUTOCOMPLETE,
-                path: 'farm/search-by-name',
-                optionKey: 'name'
+                path: 'farm',
+                pathGet: 'farm',
+                optionKey: 'name',
+                valueToSend: 'id',
+                defaultValue: 1 
             },
             {
                 name: 'identifier',
@@ -41,22 +44,27 @@ export default function PlotFormPage() {
                 type: FORM_FIELD_TYPES.TEXT
             },
             {
-                name: 'area_hectare',
+                name: 'areaHectare',
                 label: 'Área(ha)',
                 type: FORM_FIELD_TYPES.NUMBER
             },
             {
-                name: 'plant_density_hectare',
+                name: 'plantDensityHectare',
                 label: 'Densidade de plantas(ha)',
                 type: FORM_FIELD_TYPES.NUMBER
             },
             {
-                name: 'yield_expectation_kg',
+                name: 'yieldExpect',
                 label: 'Expectativa de rendimento(kg/ha)',
                 type: FORM_FIELD_TYPES.NUMBER
             },
             {
-                name: 'prnt_applied',
+                name: 'yieldActual',
+                label: 'Rendimento(kg/ha)',
+                type: FORM_FIELD_TYPES.NUMBER
+            },
+            {
+                name: 'prntApplied',
                 label: 'Granularidade PRNT (%)',
                 type: FORM_FIELD_TYPES.NUMBER,
                 validators: {
@@ -65,37 +73,45 @@ export default function PlotFormPage() {
                 }
             },
             {
-                name: 'first_or_second_planting',
+                name: 'numberOfPlanting',
                 label: 'Plantio',
-                type: FORM_FIELD_TYPES.SELECT,
-                options: FirstSecondPlanting
+                type: FORM_FIELD_TYPES.NUMBER,
+                defaultValue: 1
             },
             {
-                name: 'predecessor_culture',
+                name: 'previousCulture',
                 label: 'Cultura Antecessora',
                 type: FORM_FIELD_TYPES.SELECT,
-                options: PredecessorCulture
+                options: PredecessorCulture,
+                defaultValue: PredecessorCulture[0].value,
+                valueToSend: 'value'
             },
             {
-                name: 'current_culture',
+                name: 'currentCulture',
                 label: 'Cultura',
                 type: FORM_FIELD_TYPES.SELECT,
-                options: CurrentCulture
+                options: CurrentCulture,
+                defaultValue: CurrentCulture[0].value,
+                valueToSend: 'value'
             },
             {
-                name: 'management_system',
+                name: 'managementSystem',
                 label: 'Sistema de manejo',
                 type: FORM_FIELD_TYPES.SELECT,
-                options: ManagementSystem
+                options: ManagementSystem,
+                defaultValue: ManagementSystem[0].value,
+                valueToSend: 'value'
             },
             {
-                name: 'area_condition',
+                name: 'areaCondition',
                 label: 'Condição da área',
                 type: FORM_FIELD_TYPES.SELECT,
-                options: AreaCondition
+                options: AreaCondition,
+                defaultValue: AreaCondition[0].value,
+                valueToSend: 'value'
             },
         ],
-        buttons: DEFAULT_BUTTON_SET //ARRAY WITH THE BUTTONS TO ADD (SEE FormButtonComponent TO FIND DOC)
+        buttons: DEFAULT_BUTTON_SET
     }
 
     return <FormBuilderComponent form={formMock} title={'Cadastro de Talhões'}/>

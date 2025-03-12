@@ -39,16 +39,17 @@ export default function RegisterPage({useAuth}) {
     let auth = useAuth();
 
     const onSubmit = async (data) => {
-        let response = await ApiService.post(data, 'register/');
-        if (response?.status !== 200) return;
-
-        response = await ApiService.post(data, 'login/');
-        if (response?.status !== 200) return;
-
-        localStorage.setItem('AuthorizationToken', response.data.token);
-
-        auth.signin(() => {
-            history.replace('/home');
+        console.log(data);
+        await ApiService.post(data, 'register').then(e => {
+            e.status === 201 && ApiService.post(data, 'login').then(e => {
+                console.log(e)
+                console.log(e.status === 200 && e.data)
+                if(e.status === 200 && e.data?.data?.token) {
+                    auth.signin(() => {
+                        history.replace('/home');
+                    });
+                }
+            });
         });
     }
 
@@ -75,6 +76,18 @@ export default function RegisterPage({useAuth}) {
                                 error={!!errors['username']}
                                 helperText={errors['username']?.message}
                                 autoFocus
+                            />
+                            <TextField
+                                {...register('name', {required: true, minLength: 3})}
+                                name="name"
+                                variant="outlined"
+                                fullWidth
+                                id="name"
+                                label="Nome"
+                                error={!!errors['name']}
+                                helperText={errors['name']?.message}
+                                autoFocus
+                                style={{marginTop: 15}}
                             />
                         </Grid>
                         <Grid item xs={12}>

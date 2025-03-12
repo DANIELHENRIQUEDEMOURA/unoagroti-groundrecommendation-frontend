@@ -11,29 +11,34 @@ export default function GridListPage (){
             label: "Identificador",
         },
         {
-            name: "plot_name",
+            name: "plot",
             label: "Talhão / Propriedade",
+            options: {customBodyRender: (value)=>(<span>{value?.identifier}</span>)}
         },
         {
-            name: "lat",
-            label: "Lat",
+            name: "latitude",
+            label: "Latitude",
         },
         {
-            name: "lng",
-            label: "Lng",
+            name: "longitude",
+            label: "Longitude",
         },
         {
-            name: "area_hectare",
+            name: "areaHectare",
             label: "Área(ha)",
         }
     ];
 
     const getData = useCallback(async () => {
         let response = await ApiService.get('grid/')
-        if (response?.status === 200)
-            setData(response?.data)
+        if (response?.status === 200 && response?.data?.data)
+            for await (const item of response?.data?.data) {
+                const plot = await ApiService.get(`plot/${item.plotId}`)
+                if (plot?.status === 200 && plot?.data?.data)
+                    item.plot = plot?.data?.data
+            }
+            setData(response?.data?.data)
     }, [])
-
     useEffect(()=>{
         getData();
     }, [getData]);

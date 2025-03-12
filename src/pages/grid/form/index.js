@@ -12,33 +12,33 @@ export default function GridFormPage() {
         fields: [
             {
                 name: 'identifier',
-                label: 'Identiicador',
+                label: 'Identificador',
                 type: FORM_FIELD_TYPES.TEXT
             },
             {
-                name: 'plot',
+                name: 'plotId',
                 label: 'Talhão',
                 validators: {
                     required: validators.required(),
                 },
                 type: FORM_FIELD_TYPES.AUTOCOMPLETE,
-                path: 'plot/search-by-name',
-                optionKey: 'name'
+                path: 'plot',
+                valueToSend: 'id',
+                pathGet: 'plot',
+                optionKey: 'identifier',
             },
             {
-                name: 'lat',
-                label: 'Lat',
-                type: FORM_FIELD_TYPES.NUMBER,
-                decimalPrecision: '0.000001'
+                name: 'latitude',
+                label: 'Latitude',
+                type: FORM_FIELD_TYPES.TEXT,
             },
             {
-                name: 'lng',
-                label: 'Lng',
-                type: FORM_FIELD_TYPES.NUMBER,
-                decimalPrecision: '0.000001'
+                name: 'longitude',
+                label: 'Longitude',
+                type: FORM_FIELD_TYPES.TEXT,
             },
             {
-                name: 'area_hectare',
+                name: 'areaHectare',
                 label: 'Área(ha)',
                 type: FORM_FIELD_TYPES.NUMBER,
                 defaultValue: 0

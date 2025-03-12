@@ -23,43 +23,47 @@ export default function PlotListPage (){
             options: {customBodyRender: (value)=>(<span>{value?.name}</span>)}
         },
         {
-            name: "area_hectare",
+            name: "areaHectare",
             label: "Área(ha)",
         },
         {
-            name: "plant_density_hectare",
+            name: "plantDensityHectare",
             label: "Densidade de Plantas(ha)",
         },
         {
-            name: "current_culture",
+            name: "currentCulture",
             label: "Cultura",
             options: {customBodyRender: (value)=>OptionsColumn(value, CurrentCulture)},
         },
         {
-            name: "first_or_second_planting",
-            label: "Primeiro Segundo plantio",
+            name: "numberOfPlanting",
+            label: "Plantio",
             options: {customBodyRender: (value)=>OptionsColumn(value, FirstSecondPlanting)},
         },
         {
-            name: "prnt_applied",
+            name: "prntApplied",
             label: "PRNT(%)",
         },
         {
-            name: "predecessor_culture",
+            name: "previousCulture",
             label: "Cultura antecedente",
             options: {customBodyRender: (value)=>OptionsColumn(value, PredecessorCulture)},
         },
         {
-            name: "yield_expectation_kg",
+            name: "yieldExpect",
             label: "Expectativa de rendimento(kg)",
         },
         {
-            name: "area_condition",
+            name: "yieldActual",
+            label: "Rendimento(kg)",
+        },
+        {
+            name: "areaCondition",
             label: "Condição da área",
             options: {customBodyRender: (value)=>OptionsColumn(value, AreaCondition)},
         },
         {
-            name: "management_system",
+            name: "managementSystem",
             label: "Sistema de manejo",
             options: {customBodyRender: (value)=>OptionsColumn(value, ManagementSystem)},
         }
@@ -67,8 +71,13 @@ export default function PlotListPage (){
 
     const getData = useCallback(async () => {
         let response = await ApiService.get('plot/')
-        if (response?.status === 200)
-            setData(response?.data)
+        if (response?.status === 200 && response?.data?.data)
+            for await (const item of response?.data?.data) {
+                const farm = await ApiService.get(`farm/${item.farmId}`)
+                if (farm?.status === 200 && farm?.data?.data)
+                    item.farm = farm?.data?.data
+            }
+            setData(response?.data?.data)
     }, [])
 
     useEffect(()=>{

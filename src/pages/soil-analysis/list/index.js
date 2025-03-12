@@ -4,38 +4,31 @@ import TableComponent from "../../../components/table";
 import ApiService from "../../../service";
 import PieChartIcon from "@material-ui/icons/PieChart";
 import {useHistory} from "react-router-dom";
-import {Seeds} from "../../agricultural-year/form/options";
 
 export default function SoilAnalysisListPage () {
     const [data, setData] = useState([]);
     let history = useHistory();
     const columns = [
-        {name: 'grid', label: 'Grid / Talhão / Propriedade',
-            options: {customBodyRender: (value)=> value?.identifier + ' - ' + value?.plot_name}},
+        {name: 'grid', label: 'Grid / Talhão / Propriedade'},
         {
-            name: "physical_lab_report",
+            name: "physicalLaboratoryReportId",
             label: "Análise Física",
-            options: {customBodyRender: (value)=>(<span>{value?.name}</span>)}
         },
         {
-            name: "biological_lab_report",
+            name: "biologicalLaboratoryReportId",
             label: "Análise Biológica",
-            options: {customBodyRender: (value)=>(<span>{value?.name}</span>)}
         },
         {
-            name: "chemical_lab_report",
+            name: "chemicalLaboratoryReportId",
             label: "Análise Química",
-            options: {customBodyRender: (value)=>(<span>{value?.name}</span>)}
         },
         {
-            name: "agricultural_year",
+            name: "agriculturalYear",
             label: "Ano Agrícola",
-            options: {customBodyRender: (value)=>(<span>{value?.name}</span>)}
         },
         {
-            name: "register_date",
+            name: "registerDate",
             label: "Data de registro",
-            options: {customBodyRender: (value)=> value?.slice(0,10)}
         }
     ];
 
@@ -66,8 +59,26 @@ export default function SoilAnalysisListPage () {
 
     const getData = useCallback(async () => {
         let response = await ApiService.get('soil-analysis/')
-        if (response?.status === 200)
-            setData(response?.data)
+        if (response?.status === 200 && response?.data?.data) {
+            const promises = response?.data?.data.map(async (item) => {
+                const grid = await ApiService.get(`grid/include-plot/${item.gridId}`)
+                const agriculturalYear = await ApiService.get(`agricultural-year/${item.agriculturalYearId}`)
+                const chemicalLaboratoryReport = await ApiService.get(`chemical-laboratory-report/${item.chemicalLaboratoryReportId}`)
+                const biologicalLaboratoryReport = await ApiService.get(`biological-laboratory-report/${item.biologicalLaboratoryReportId}`)
+                const physicalLaboratoryReport = await ApiService.get(`physical-laboratory-report/${item.physicalLaboratoryReportId}`)
+                return {
+                    ...item,
+                    grid: grid.data.data.identifier + ' - ' + grid.data.data.Plot.identifier + ' - ' + grid.data.data.Plot.Farm.name,
+                    agriculturalYear: agriculturalYear.data.data.platationType,
+                    chemicalLaboratoryReport: chemicalLaboratoryReport.data.data.name,
+                    biologicalLaboratoryReport: biologicalLaboratoryReport.data.data.name,
+                    physicalLaboratoryReport: physicalLaboratoryReport.data.data.name,
+                    registerDate: new Date(item.date.split('T')[0]).toLocaleDateString('pt-BR')
+                }
+            });
+            const data = await Promise.all(promises);
+            setData(data);
+        }
     }, [])
 
     useEffect(()=>{

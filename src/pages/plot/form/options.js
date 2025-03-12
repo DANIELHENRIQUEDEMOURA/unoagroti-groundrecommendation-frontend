@@ -1,6 +1,13 @@
 export const FirstSecondPlanting = [
     {title: 'Primeiro', value: 1},
-    {title: 'Segundo', value: 2}
+    {title: 'Segundo', value: 2},
+    {title: 'Terceiro', value: 3},
+    {title: 'Quarto', value: 4},
+    {title: 'Quinto', value: 5},
+    {title: 'Sexto', value: 6},
+    {title: 'Sétimo', value: 7},
+    {title: 'Oitavo', value: 8},
+    {title: 'Nono', value: 9},
 ];
 
 export const PredecessorCulture = [
