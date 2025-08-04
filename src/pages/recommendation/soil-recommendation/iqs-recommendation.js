@@ -1,8 +1,31 @@
 import React from 'react';
-import { Box, Card, CardContent, Grid, Typography } from "@material-ui/core";
+import { Card, CardContent, Grid, Typography } from "@material-ui/core";
 import SoilClassBar from "../soil-class-bar";
 
 export default function IqsRecommendation({ data }) {
+    const iqs = data?.iqs || {};
+    
+    const translateSoilClass = (englishClass) => {
+        const translations = {
+            'very_low': 'MUITO-BAIXO',
+            'low': 'BAIXO', 
+            'medium': 'MÉDIO',
+            'high': 'ALTO',
+            'very_high': 'MUITO-ALTO'
+        };
+        return translations[englishClass] || englishClass;
+    };
+
+    const translateSoilClassLabel = (englishClass) => {
+        const translations = {
+            'very_low': 'Muito baixo',
+            'low': 'Baixo', 
+            'medium': 'Médio',
+            'high': 'Alto',
+            'very_high': 'Muito alto'
+        };
+        return translations[englishClass] || englishClass;
+    };
     return (
         <Card style={{ height: '100%' }}>
             <CardContent>
@@ -10,35 +33,35 @@ export default function IqsRecommendation({ data }) {
                     Índice de Qualidade do Solo (IQS)
                 </Typography>
                 <Grid container>
-                    <Grid item xs={12} md={6}>
-                        <Typography>Carbono da Biomassa (mg de C/kg de solo): {data?.biomass_carbon?.value}</Typography>
-                        <SoilClassBar indexClass={data?.biomass_carbon?.soil_class} 
-                            chipLabel={data?.biomass_carbon?.soil_class} />
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                        <Typography>B-glicosidase (μg de p-nitrofenol/g de solo/h): {data?.beta_glucosidase?.value}</Typography>
-                        <SoilClassBar indexClass={data?.beta_glucosidase?.soil_class} 
-                            chipLabel={data?.beta_glucosidase?.soil_class} />
+                    <Grid item xs={6}>
+                        <Typography>Carbono da Biomassa (mg de C/kg de solo): {iqs?.biomassCarbon?.value}</Typography>
+                        <SoilClassBar indexClass={translateSoilClass(iqs?.biomassCarbon?.soilClass)} 
+                            chipLabel={translateSoilClassLabel(iqs?.biomassCarbon?.soilClass)} />
                     </Grid>
                     <Grid item xs={6}>
-                        <Typography>Fosfatase Ácida (μg de p-nitrofenol/g de solo/h): {data?.acid_phosphatase?.value}</Typography>
-                        <SoilClassBar indexClass={data?.acid_phosphatase?.soil_class}
-                            chipLabel={data?.ariphosphatase?.soil_class} />
+                        <Typography>B-glicosidase (μg de p-nitrofenol/g de solo/h): {iqs?.betaGlucosidase?.value}</Typography>
+                        <SoilClassBar indexClass={translateSoilClass(iqs?.betaGlucosidase?.soilClass)} 
+                            chipLabel={translateSoilClassLabel(iqs?.betaGlucosidase?.soilClass)} />
                     </Grid>
                     <Grid item xs={6}>
-                        <Typography>Arisulfatase (μg de p-nitrofenol/g de solo/h): {data?.ariphosphatase?.value}</Typography>
-                        <SoilClassBar indexClass={data?.ariphosphatase?.soil_class}
-                            chipLabel={data?.acid_phosphatase?.soil_class} />
+                        <Typography>Fosfatase Ácida (μg de p-nitrofenol/g de solo/h): {iqs?.acidPhosphatase?.value}</Typography>
+                        <SoilClassBar indexClass={translateSoilClass(iqs?.acidPhosphatase?.soilClass)}
+                            chipLabel={translateSoilClassLabel(iqs?.acidPhosphatase?.soilClass)} />
                     </Grid>
-                    <Grid item xs={12} md={6}>
-                        <Typography>Matéria Organica (%): {data?.organic_matter?.value}</Typography>
-                        <SoilClassBar indexClass={data?.organic_matter?.soil_class} 
-                            chipLabel={data?.organic_matter?.soil_class} />
+                    <Grid item xs={6}>
+                        <Typography>Arisulfatase (μg de p-nitrofenol/g de solo/h): {iqs?.airPhosphatase?.value}</Typography>
+                        <SoilClassBar indexClass={translateSoilClass(iqs?.airPhosphatase?.soilClass)}
+                            chipLabel={translateSoilClassLabel(iqs?.airPhosphatase?.soilClass)} />
                     </Grid>
-                    <Grid item xs={12}>
-                        <Typography>IQS Antec: {data?.iqs?.value}</Typography>
-                        <SoilClassBar indexClass={data?.iqs?.soil_class} 
-                            chipLabel={data?.iqs?.soil_class} />
+                    <Grid item xs={6}>
+                        <Typography>Matéria Organisca (%): {iqs?.organicMatter?.value}</Typography>
+                        <SoilClassBar indexClass={translateSoilClass(iqs?.organicMatter?.soilClass)} 
+                            chipLabel={translateSoilClassLabel(iqs?.organicMatter?.soilClass)} />
+                    </Grid>
+                    <Grid item xs={6}>
+                        <Typography>IQS Antec: {iqs?.iqs?.value}</Typography>
+                        <SoilClassBar indexClass={translateSoilClass(iqs?.iqs?.soilClass)} 
+                            chipLabel={translateSoilClassLabel(iqs?.iqs?.soilClass)} />
                     </Grid>
                 </Grid>
 

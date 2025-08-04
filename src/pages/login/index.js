@@ -54,7 +54,7 @@ export default function LoginPage({useAuth}) {
         localStorage.setItem('AuthorizationToken', response.data.token);
 
         auth.signin(() => {
-            history.replace('/home');
+            history.replace('/list/farm');
         });
     }
 
