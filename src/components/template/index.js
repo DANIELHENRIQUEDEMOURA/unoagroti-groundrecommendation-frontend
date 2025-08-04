@@ -143,7 +143,6 @@ export default function TemplateComponent({useAuth, content}) {
                         <MenuIcon />
                     </IconButton>
                     <Typography variant="h6" className={classes.titleAppBar}>
-                        APP
                     </Typography>
                     <div>
                         <IconButton

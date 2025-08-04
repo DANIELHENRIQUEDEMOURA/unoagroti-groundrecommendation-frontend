@@ -46,7 +46,7 @@ export default function RegisterPage({useAuth}) {
                 console.log(e.status === 200 && e.data)
                 if(e.status === 200 && e.data?.data?.token) {
                     auth.signin(() => {
-                        history.replace('/home');
+                        history.replace('/list/farm');
                     });
                 }
             });
