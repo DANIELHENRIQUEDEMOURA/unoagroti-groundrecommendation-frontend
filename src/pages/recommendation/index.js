@@ -21,28 +21,28 @@ export default function RecommendationPage() {
 
     const getDataToShow = useCallback(async (id) => {
         const response = await ApiService.get(`${path}/${id}/`);
-        if (response?.status === 200)
-            setDataToShow(response.data);
-    },[])
+        if (response?.status === 200 && response?.data && response?.data?.data)
+            setDataToShow(response.data.data);
+    },[path])
 
     useEffect(()=>{
-        if (objectId)
+        if (objectId){
             getDataToShow(objectId);
-    }, [objectId]);
+        }
+    }, [objectId, getDataToShow]);
 
     return <Grid container spacing={2}>
         <Grid item xs={12}>
-            <NpkRecommendation {...dataToShow}/>
-            {/*<NpkRecommendation data={dataToShow.npk} {...dataToShow.npk} />*/}
+            <NpkRecommendation id={objectId} data={dataToShow} soil_analysis={dataToShow.SoilAnalysis}/>
         </Grid>
         <Grid item xs={12}>
-            <ChemicalRecommendation {...dataToShow.npk}/>
+            <ChemicalRecommendation data={dataToShow}/>
         </Grid>
-        {/*<Grid item xs={12}>*/}
-        {/*    <IqsRecommendation data={dataToShow.iqs}/>*/}
-        {/*</Grid>*/}
-        {/*<Grid item xs={12}>*/}
-        {/*    <SoilClassDefinition data={dataToShow.soil_class}/>*/}
-        {/*</Grid>*/}
+        <Grid item xs={12}>
+            <IqsRecommendation data={dataToShow}/>
+        </Grid>
+        <Grid item xs={12}>
+            <SoilClassDefinition data={dataToShow}/>
+        </Grid>
     </Grid>
 }

@@ -1,15 +1,10 @@
-import React, { PureComponent } from 'react';
-import {Box, Card, CardContent, CardHeader, Grid, Typography} from "@material-ui/core";
+import React from 'react';
+import {Card, CardContent, Grid, Typography} from "@material-ui/core";
 import ChemicalBar from "./chemical-bar";
 
-const data = [
-    {
-        name: 'Page G',
-        uv: 3490,
-    },
-];
-
-export default function ChemicalRecommendation ({organic_matter_class, clay_class, potassium_class, phosphor_class, ctc}) {
+export default function ChemicalRecommendation ({data}) {
+    
+    const chemicalInterpretation = data?.chemicalInterpretation || {};
 
     const prepClassifierValue = (value) => {
         switch (value) {
@@ -49,23 +44,23 @@ export default function ChemicalRecommendation ({organic_matter_class, clay_clas
                         <Grid container spacing={2}>
                             <Grid item>
                                 <Typography>Muito baixo</Typography>
-                                <ChemicalBar chipLabel={prepClassifierLabel()} indexClass={'veryLow'} legend />
+                                <ChemicalBar chipLabel={'Muito baixo'} indexClass={'veryLow'} legend />
                             </Grid>
                             <Grid item>
                                 <Typography>Baixo</Typography>
-                                <ChemicalBar chipLabel={prepClassifierLabel()} indexClass={'low'} legend />
+                                <ChemicalBar chipLabel={'Baixo'} indexClass={'low'} legend />
                             </Grid>
                             <Grid item>
                                 <Typography>Médio</Typography>
-                                <ChemicalBar chipLabel={prepClassifierLabel()} indexClass={'medium'} legend />
+                                <ChemicalBar chipLabel={'Médio'} indexClass={'medium'} legend />
                             </Grid>
                             <Grid item>
                                 <Typography>Alto</Typography>
-                                <ChemicalBar chipLabel={prepClassifierLabel()} indexClass={'high'} legend />
+                                <ChemicalBar chipLabel={'Alto'} indexClass={'high'} legend />
                             </Grid>
                             <Grid item>
                                 <Typography>Muito alto</Typography>
-                                <ChemicalBar chipLabel={prepClassifierLabel()} indexClass={'veryHigh'} legend />
+                                <ChemicalBar chipLabel={'Muito alto'} indexClass={'veryHigh'} legend />
                             </Grid>
                         </Grid>
                     </Grid>
@@ -74,41 +69,33 @@ export default function ChemicalRecommendation ({organic_matter_class, clay_clas
                         <Typography>Argila:</Typography>
                         <ChemicalBar
                             chipLabel={
-                                clay_class === 1 ? 'Muito alto' :
-                                    clay_class === 2 ? 'Alto' :
-                                        clay_class === 3 ? 'Médio' : 'Baixo'
+                                chemicalInterpretation.clayClass === 1 ? 'Muito alto' :
+                                    chemicalInterpretation.clayClass === 2 ? 'Alto' :
+                                        chemicalInterpretation.clayClass === 3 ? 'Médio' : 'Baixo'
                             }
                              indexClass={
-                                clay_class === 1 ? 'veryHigh' :
-                                clay_class === 2 ? 'high' :
-                                clay_class === 3 ? 'medium' : 'low'
+                                chemicalInterpretation.clayClass === 1 ? 'veryHigh' :
+                                chemicalInterpretation.clayClass === 2 ? 'high' :
+                                chemicalInterpretation.clayClass === 3 ? 'medium' : 'low'
                             } />
                     </Grid>
                     <Grid item xs={12} md={6}>
                         <Typography>Ctc:</Typography>
                         <ChemicalBar
-                            chipLabel={
-                                ctc === 1 ? 'Muito alto' :
-                                    ctc === 2 ? 'Alto' :
-                                        ctc === 3 ? 'Médio' : 'Baixo'
-                            }
-                             indexClass={
-                                ctc === 1 ? 'veryHigh' :
-                                ctc === 2 ? 'high' :
-                                ctc === 3 ? 'medium' : 'low'
-                            } />
+                            chipLabel={prepClassifierLabel(chemicalInterpretation.ctcClass)}
+                             indexClass={prepClassifierValue(chemicalInterpretation.ctcClass)} />
                     </Grid>
                     <Grid item xs={12} md={6}>
                         <Typography>Potássio:</Typography>
-                        <ChemicalBar chipLabel={prepClassifierLabel(potassium_class)} indexClass={prepClassifierValue(potassium_class)}/>
+                        <ChemicalBar chipLabel={prepClassifierLabel(chemicalInterpretation.potassiumClass)} indexClass={prepClassifierValue(chemicalInterpretation.potassiumClass)}/>
                     </Grid>
                     <Grid item xs={12} md={6}>
                         <Typography>Matéria orgânica:</Typography>
-                        <ChemicalBar chipLabel={prepClassifierLabel(organic_matter_class)} indexClass={prepClassifierValue(organic_matter_class)} />
+                        <ChemicalBar chipLabel={prepClassifierLabel(chemicalInterpretation.organicMatterClass)} indexClass={prepClassifierValue(chemicalInterpretation.organicMatterClass)} />
                     </Grid>
                     <Grid item xs={12} md={6}>
                         <Typography>Fósforo:</Typography>
-                        <ChemicalBar chipLabel={prepClassifierLabel(phosphor_class)} indexClass={prepClassifierValue(phosphor_class)} />
+                        <ChemicalBar chipLabel={prepClassifierLabel(chemicalInterpretation.phosphorClass)} indexClass={prepClassifierValue(chemicalInterpretation.phosphorClass)} />
                     </Grid>
                 </Grid>
             </CardContent>

@@ -1,29 +1,29 @@
 import * as React from 'react';
 import {useCallback, useEffect, useState} from "react";
-import TableComponent, {OptionsColumn} from "../../../components/table";
+import TableComponent from "../../../components/table";
 import ApiService from "../../../service";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import {useHistory} from "react-router-dom";
-import RecommendationPage from "../index";
+
 
 export default function RecommendationReportPage (){
-    const [data, setData] = useState([]);
+    const [data, setData] = useState({});
     let history = useHistory();
     const columns = [
         {
-            name: "soil_analysis",
+            name: "Plot",
             label: "Grid / Talhão / Propriedade",
-            options: {customBodyRender: (value)=> value?.grid?.identifier + ' - ' + value?.grid?.plot_name}
+            options: {customBodyRender: (value)=> value?.identifier}
         },
         {
-            name: "date",
+            name: "updated_at",
             label: "Data gerado",
-            options: {customBodyRender: (value)=> value?.slice(0,10)}
+            options: {customBodyRender: (value)=> new Date(value).toLocaleDateString('pt-BR')}
         },
         {
             name: "npk",
             label: "NPK",
-            options: {customBodyRender: (value)=>(<span>{value?.npk?.formule?.join('-')}</span>)}
+            options: {customBodyRender: (value)=>(<span>{value?.recommendedFormula?.join('-')}</span>)}
         },
         {
             name: "iqs",
@@ -31,16 +31,16 @@ export default function RecommendationReportPage (){
             options: {customBodyRender: (value)=>(<span>{value?.iqs?.value}</span>)}
         },
         {
-            name: "soil_class",
+            name: "soilTexture",
             label: "Classe de solo",
-            options: {customBodyRender: (value)=>(<span>{value?.texture_class}</span>)}
+            options: {customBodyRender: (value)=>(<span>{value?.generalName}</span>)}
         }
     ];
 
     const getData = useCallback(async () => {
         let response = await ApiService.get('recommendation/')
         if (response?.status === 200)
-            setData(response?.data)
+            response?.data && setData(response?.data)
     }, [])
 
     useEffect(()=>{
@@ -60,7 +60,7 @@ export default function RecommendationReportPage (){
 
     return <TableComponent
         columns={columns}
-        data={data}
+        data={data?.data || []}
         title={'Recomendações'}
         enableEditAction={false}
         enableCreateAction={false}
